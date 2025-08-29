@@ -26,9 +26,10 @@
             min-height: 100vh;
             margin: 0;
             text-align: center;
-            overflow: hidden;
+            overflow: hidden; /* Prevent scroll on subtle background animations */
         }
 
+        /* Existing Background gradient animation */
         body::before {
             content: '';
             position: absolute;
@@ -48,6 +49,47 @@
             100% { background-position: 0% 50%; }
         }
 
+        /* NEW: Panda background animation - more dynamic */
+        .panda-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Allows clicks to pass through */
+            overflow: hidden;
+            z-index: -1; /* Ensures it stays behind content */
+            filter: blur(1px); /* Slightly blur for background effect */
+        }
+
+        .panda-background span {
+            position: absolute;
+            font-size: var(--panda-size); /* Variable size */
+            color: rgba(255, 255, 255, 0.15); /* Slightly less subtle */
+            animation: pandaAction linear infinite;
+            opacity: 0; /* Start invisible */
+            text-shadow: 0 0 12px rgba(92, 184, 92, 0.4); /* Enhanced green glow */
+        }
+
+        /* Keyframes for more varied panda actions */
+        @keyframes pandaAction {
+            0% {
+                transform: translateY(100vh) translateX(calc(var(--rand-x) * 100vw)) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            10% { opacity: 0.6; } /* Fade in a bit more */
+            50% {
+                transform: translateY(50vh) translateX(calc(var(--rand-x) * 100vw + var(--drift) * 50px)) rotate(calc(var(--rand-rot) * 360deg)) scale(var(--rand-scale));
+                opacity: 0.6;
+            }
+            90% { opacity: 0.6; }
+            100% {
+                transform: translateY(-50vh) translateX(calc(var(--rand-x) * 100vw + var(--drift) * -50px)) rotate(calc(var(--rand-rot) * 360deg)) scale(var(--rand-scale));
+                opacity: 0;
+            }
+        }
+
+        /* Slider and content styles (unchanged from previous version for brevity, but still applied) */
         .slider-container {
             position: relative;
             width: 90%;
@@ -64,6 +106,7 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
+            z-index: 1; /* Ensure slider is above background pandas */
         }
 
         .slider-container:hover {
@@ -123,7 +166,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 20px; /* Space between buttons */
+            gap: 20px;
         }
 
         .action-button {
@@ -141,7 +184,6 @@
             letter-spacing: 1px;
         }
         
-        /* Specific styles for the "Before" button */
         .action-button.prev-specific {
             background-color: transparent;
             border: 2px solid var(--primary-color);
@@ -152,7 +194,6 @@
             background-color: var(--primary-color);
             color: var(--bg-dark);
         }
-
 
         .action-button:hover {
             background-color: var(--secondary-color);
@@ -175,6 +216,7 @@
     </style>
 </head>
 <body>
+    <div class="panda-background"></div>
 
     <div class="slider-container">
         <div class="action-container">
@@ -193,7 +235,7 @@
                 { fact: "Panda cubs are born blind and weigh only about 100 grams.", image: "A tiny, newborn panda cub" },
                 { fact: "They are excellent climbers and can swim.", image: "A giant panda climbing a tree" },
                 { fact: "A group of pandas is called an 'embarrassment' or 'bamboo forest'.", image: "A group of pandas playing in a bamboo forest" },
-                { fact: "Giant Pandas are native to south central China.", image: "A giant panda in its natural habitat in a misty Chinese mountain forest" },
+                { fact: "Giant Pandas are native to south central China.", image: "A giant panda in its natural habitat in a misty Chinese Chinese mountain forest" },
                 { fact: "Their black and white fur provides camouflage in snowy, rocky habitats.", image: "A panda camouflaged against a snowy, rocky background" },
                 { fact: "An adult panda can stand up to 1.5 meters (5 feet) tall.", image: "A giant panda standing on its hind legs" },
                 { fact: "They are considered a symbol of peace in China.", image: "A serene giant panda peacefully resting" },
@@ -253,7 +295,6 @@
                 showSlides(slideIndex += n);
             };
 
-            // Event listeners for the new button-based navigation
             specificNextButton.addEventListener('click', () => {
                 plusSlides(1);
             });
@@ -264,7 +305,35 @@
 
             createSlides();
             showSlides(slideIndex);
+
+            // NEW: JavaScript for dynamic panda animations with more actions
+            const pandaBackground = document.querySelector('.panda-background');
+            const numberOfPandas = 20; // Increased for more coverage
+
+            for (let i = 0; i < numberOfPandas; i++) {
+                const panda = document.createElement('span');
+                panda.textContent = '🐼'; // Panda emoji
+
+                // Randomize properties for varied actions
+                const startX = Math.random() * 100;
+                const animationDuration = Math.random() * 20 + 15; // 15-35s
+                const animationDelay = Math.random() * -15; // -15s to 0s
+                const pandaSize = Math.random() * 30 + 40; // 40px to 70px
+                const driftAmount = Math.random() * 100 - 50; // -50 to +50 horizontal drift
+                const rotationAmount = Math.random() * 2 - 1; // -1 to +1 for rotation direction
+
+                panda.style.left = `${startX}vw`;
+                panda.style.animationDuration = `${animationDuration}s`;
+                panda.style.animationDelay = `${animationDelay}s`;
+                panda.style.setProperty('--panda-size', `${pandaSize}px`);
+                panda.style.setProperty('--rand-x', Math.random()); // For initial X position in keyframe
+                panda.style.setProperty('--drift', driftAmount); // For horizontal drift during animation
+                panda.style.setProperty('--rand-rot', rotationAmount); // For rotation
+
+                pandaBackground.appendChild(panda);
+            }
         });
     </script>
 </body>
 </html>
+
