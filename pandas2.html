@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panda Facts - Tech Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #5cb85c; /* Green - associated with bamboo/nature */
+            --secondary-color: #f0ad4e; /* Gold/Orange - accent */
+            --bg-dark: #222d32; /* Darker grey-blue */
+            --text-light: #ecf0f1; /* Light grey for text */
+            --border-glow: rgba(92, 184, 92, 0.7); /* Green glow */
+            --font-display: 'Orbitron', sans-serif;
+            --font-mono: 'Roboto Mono', monospace;
+        }
+
+        body {
+            font-family: var(--font-mono);
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #222d32, #34495e, #222d32);
+            background-size: 200% 200%;
+            animation: gradientShift 15s ease infinite;
+            z-index: -1;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .slider-container {
+            position: relative;
+            width: 90%;
+            max-width: 900px;
+            background-color: #3b4d52;
+            border-radius: 15px;
+            box-shadow: 0 0 30px var(--border-glow), inset 0 0 15px rgba(92, 184, 92, 0.3);
+            padding: 40px 30px;
+            box-sizing: border-box;
+            overflow: hidden;
+            border: 2px solid var(--primary-color);
+            transition: all 0.5s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .slider-container:hover {
+            box-shadow: 0 0 45px var(--border-glow), inset 0 0 20px rgba(92, 184, 92, 0.5);
+        }
+
+        .slide {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 300px;
+            padding: 20px;
+            box-sizing: border-box;
+            animation: slideIn 0.8s forwards;
+            transform-origin: center bottom;
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        @keyframes slideIn {
+            0% { opacity: 0; transform: translateY(20px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .slide h2 {
+            font-family: var(--font-display);
+            color: var(--secondary-color);
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(240, 173, 78, 0.7);
+            letter-spacing: 2px;
+        }
+
+        .slide img {
+            max-width: 80%;
+            max-height: 200px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 15px rgba(92, 184, 92, 0.5);
+            object-fit: cover;
+        }
+
+        .slide p {
+            font-size: 1.6em;
+            color: var(--text-light);
+            line-height: 1.6;
+            max-width: 700px;
+            margin: 0 auto;
+            text-shadow: 0 0 5px rgba(92, 184, 92, 0.3);
+        }
+
+        .action-container {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px; /* Space between buttons */
+        }
+
+        .action-button {
+            padding: 15px 30px;
+            background-color: var(--primary-color);
+            color: var(--bg-dark);
+            border: none;
+            border-radius: 50px;
+            font-family: var(--font-display);
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Specific styles for the "Before" button */
+        .action-button.prev-specific {
+            background-color: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .action-button.prev-specific:hover {
+            background-color: var(--primary-color);
+            color: var(--bg-dark);
+        }
+
+
+        .action-button:hover {
+            background-color: var(--secondary-color);
+            color: white;
+            box-shadow: 0 0 20px var(--secondary-color), 0 0 40px rgba(240, 173, 78, 0.5);
+            transform: scale(1.05);
+        }
+
+        .slide-number {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--primary-color);
+            font-size: 1.2em;
+            font-family: var(--font-display);
+            text-shadow: 0 0 8px var(--primary-color);
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="slider-container">
+        <div class="action-container">
+            <button class="action-button prev-specific">Before</button>
+            <button class="action-button next-specific">Next</button>
+        </div>
+        
+        <div class="slide-number"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const factData = [
+                { fact: "Giant Pandas primarily eat bamboo, consuming up to 12-38 kg daily.", image: "A giant panda eating bamboo shoots" },
+                { fact: "Despite being carnivores, their diet is 99% bamboo.", image: "A cute giant panda chewing on bamboo" },
+                { fact: "Panda cubs are born blind and weigh only about 100 grams.", image: "A tiny, newborn panda cub" },
+                { fact: "They are excellent climbers and can swim.", image: "A giant panda climbing a tree" },
+                { fact: "A group of pandas is called an 'embarrassment' or 'bamboo forest'.", image: "A group of pandas playing in a bamboo forest" },
+                { fact: "Giant Pandas are native to south central China.", image: "A giant panda in its natural habitat in a misty Chinese mountain forest" },
+                { fact: "Their black and white fur provides camouflage in snowy, rocky habitats.", image: "A panda camouflaged against a snowy, rocky background" },
+                { fact: "An adult panda can stand up to 1.5 meters (5 feet) tall.", image: "A giant panda standing on its hind legs" },
+                { fact: "They are considered a symbol of peace in China.", image: "A serene giant panda peacefully resting" },
+                { fact: "Giant Pandas are classified as 'Vulnerable' by the IUCN.", image: "A thoughtful giant panda looking into the distance" }
+            ];
+
+            const pandaImageUrl = "https://images.pexels.com/photos/7506265/pexels-photo-7506265.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1";
+
+            let slideIndex = 0;
+            const sliderContainer = document.querySelector('.slider-container');
+            const specificNextButton = document.querySelector('.next-specific');
+            const specificPrevButton = document.querySelector('.prev-specific');
+            const slideNumberElement = document.querySelector('.slide-number');
+            const actionContainer = document.querySelector('.action-container');
+
+            const createSlides = async () => {
+                for (let i = 0; i < factData.length; i++) {
+                    const data = factData[i];
+                    const slide = document.createElement('div');
+                    slide.classList.add('slide');
+
+                    const factTitle = document.createElement('h2');
+                    factTitle.textContent = `Fact ${i + 1}`;
+                    slide.appendChild(factTitle);
+
+                    const img = document.createElement('img');
+                    img.alt = data.image;
+                    img.src = pandaImageUrl;
+
+                    slide.appendChild(img);
+                    
+                    const factParagraph = document.createElement('p');
+                    factParagraph.textContent = data.fact;
+                    slide.appendChild(factParagraph);
+                    
+                    sliderContainer.insertBefore(slide, actionContainer);
+                }
+            };
+
+            const showSlides = (n) => {
+                const slides = document.querySelectorAll('.slide');
+                if (slides.length === 0) return;
+
+                if (n >= slides.length) {
+                    slideIndex = 0;
+                }
+                if (n < 0) {
+                    slideIndex = slides.length - 1;
+                }
+
+                slides.forEach(slide => slide.classList.remove('active'));
+                slides[slideIndex].classList.add('active');
+                slideNumberElement.textContent = `[${slideIndex + 1} / ${factData.length}]`;
+            };
+
+            const plusSlides = (n) => {
+                showSlides(slideIndex += n);
+            };
+
+            // Event listeners for the new button-based navigation
+            specificNextButton.addEventListener('click', () => {
+                plusSlides(1);
+            });
+            
+            specificPrevButton.addEventListener('click', () => {
+                plusSlides(-1);
+            });
+
+            createSlides();
+            showSlides(slideIndex);
+        });
+    </script>
+</body>
+</html>
